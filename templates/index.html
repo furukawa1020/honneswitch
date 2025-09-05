@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>敬語→カジュアル 本音変換メーカー</title>
+    <style>
+        body {
+            font-family: 'Yu Gothic', 'Arial', sans-serif;
+            background: radial-gradient(circle at 20% 40%, #e3f0ff 0%, #fffbe3 100%);
+            text-align: center;
+            margin: 40px;
+            min-height: 100vh;
+        }
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 48px;
+        }
+        .panel {
+            background: linear-gradient(120deg, #f7faff 0%, #fffbe3 100%);
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 1.5px 0 #fff inset;
+            padding: 44px 28px;
+            width: 400px;
+            position: relative;
+            transition: box-shadow 0.3s, transform 0.2s;
+            z-index: 1;
+        }
+        .panel:hover {
+            box-shadow: 0 16px 48px rgba(0,0,0,0.22), 0 2px 0 #fff inset;
+            transform: translateY(-6px) scale(1.03);
+        }
+        .panel h2 {
+            margin-bottom: 12px;
+            font-size: 1.35em;
+            color: #3a3a3a;
+            letter-spacing: 1.5px;
+            text-shadow: 0 1px 0 #fff;
+        }
+        .keigo-icon {
+            font-size: 2.6em;
+            color: #4a90e2;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 2px 4px #e3f0ff);
+            animation: keigoPop 1.8s infinite;
+        }
+        @keyframes keigoPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+        .casual-icon {
+            font-size: 2.6em;
+            color: #ffb347;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 2px 4px #fffbe3);
+            animation: casualPop 1.8s infinite;
+        }
+        @keyframes casualPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12) rotate(-8deg); }
+        }
+        textarea, input[type=range] {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: 14px;
+            border: 1.5px solid #cfd8dc;
+            font-size: 1.08em;
+            background: #f9f9fc;
+            transition: border 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 4px rgba(74,144,226,0.04);
+        }
+        textarea:focus, input[type=range]:focus {
+            border: 2px solid #4a90e2;
+            box-shadow: 0 2px 8px rgba(74,144,226,0.10);
+        }
+        button {
+            padding: 14px 32px;
+            margin-top: 28px;
+            background: linear-gradient(90deg, #4a90e2 0%, #ffb347 100%);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.12em;
+            cursor: pointer;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+            transition: background 0.2s, transform 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #ffb347 0%, #4a90e2 100%);
+            transform: scale(1.05);
+        }
+        .arrow {
+            font-size: 4em;
+            color: #ffb347;
+            margin: 0 24px;
+            animation: bounce 1.2s infinite;
+            filter: drop-shadow(0 2px 8px #fffbe3);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-16px); }
+        }
+        .result-box {
+            background: linear-gradient(120deg, #fffbe3 0%, #e3f0ff 100%);
+            border-radius: 20px;
+            padding: 28px;
+            margin-top: 28px;
+            font-size: 1.18em;
+            color: #2d2d2d;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+            min-height: 70px;
+            transition: box-shadow 0.3s, transform 0.2s;
+        }
+        .result-box:empty {
+            color: #aaa;
+        }
+        .result-box:hover {
+            box-shadow: 0 4px 24px rgba(255,179,71,0.12);
+            transform: scale(1.03);
+        }
+        .casual-label {
+            font-size: 1em;
+            margin-top: 8px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="font-size:2.1em; margin-bottom:30px; letter-spacing:2px; color:#4a90e2;">敬語⇄カジュアル 本音変換メーカー</h1>
+    <div class="container">
+        <div class="panel">
+            <div class="keigo-icon">🗨️</div>
+            <h2>敬語ワールド</h2>
+            <form action="/" method="post">
+                <textarea name="text" rows="5" placeholder="例：ご確認いただけますと幸いです。"></textarea><br>
+                <label for="casual_level" style="margin-top:10px; font-weight:bold; color:#4a90e2;">カジュアル度</label>
+                <input type="range" name="casual_level" min="0" max="100" value="50">
+                <div class="casual-label">
+                    0: 敬語　｜　100: 本音全開
+                </div>
+                <button type="submit">⇨ 本音にジャンプ！</button>
+            </form>
+        </div>
+        <div class="arrow">⇨</div>
+        <div class="panel">
+            <div class="casual-icon">😎</div>
+            <h2>カジュアル・本音ワールド</h2>
+            {% if result %}
+                <div class="result-box">{{ result }}</div>
+            {% else %}
+                <div class="result-box">ここに変換結果が表示されます</div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
